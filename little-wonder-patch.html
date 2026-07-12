@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Little Wonder Patch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-1:#CDEBF6;
+    --sky-2:#EAF7FB;
+    --grass:#4C9A5B;
+    --grass-dark:#357045;
+    --sun:#FFC94A;
+    --sun-deep:#F4A93B;
+    --soil:#C98B4A;
+    --soil-dark:#A06A34;
+    --coral:#FF7A5C;
+    --cream:#FFFBF2;
+    --cream-2:#FFF3DE;
+    --ink:#2E3A2F;
+    --ink-soft:#5A6B58;
+    --purple:#9B7FD4;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at 15% -10%, rgba(255,201,74,0.35), transparent 40%),
+      linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 40%, #F5FBEF 100%);
+    color:var(--ink);
+    font-family:'Nunito', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:70px;
+    min-height:100vh;
+  }
+
+  /* floating sun/clouds decoration */
+  .deco-sun{
+    position:absolute; top:24px; right:6%;
+    width:70px; height:70px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #FFE39A, var(--sun) 70%);
+    box-shadow:0 0 40px rgba(255,201,74,0.5);
+    z-index:0;
+  }
+  .deco-cloud{
+    position:absolute;
+    background:#fff; border-radius:100px;
+    opacity:0.85;
+    z-index:0;
+  }
+  .deco-cloud::before, .deco-cloud::after{
+    content:"";
+    position:absolute;
+    background:#fff;
+    border-radius:50%;
+  }
+
+  header.cover{
+    max-width:1080px;
+    margin:0 auto;
+    padding:50px 24px 26px;
+    text-align:center;
+    position:relative;
+    z-index:1;
+  }
+  .eyebrow{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:0.04em;
+    color:var(--grass-dark);
+    background:#fff;
+    display:inline-block;
+    padding:6px 18px;
+    border-radius:100px;
+    box-shadow:0 3px 0 rgba(53,112,69,0.15);
+  }
+  h1.title{
+    font-family:'Fredoka', sans-serif;
+    font-weight:700;
+    font-size:clamp(32px, 6vw, 54px);
+    line-height:1.08;
+    margin:16px 0 10px;
+    color:var(--grass-dark);
+  }
+  h1.title span{color:var(--coral);}
+  .subtitle{
+    max-width:520px;
+    margin:0 auto;
+    font-size:17px;
+    font-weight:600;
+    line-height:1.55;
+    color:var(--ink-soft);
+  }
+
+  .sticker-panel{
+    margin:26px auto 0;
+    max-width:560px;
+    background:#fff;
+    border-radius:22px;
+    padding:16px 20px;
+    box-shadow:0 6px 0 rgba(0,0,0,0.06);
+  }
+  .sticker-panel-top{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .sticker-title{font-family:'Fredoka', sans-serif; font-weight:600; font-size:15px; color:var(--grass-dark);}
+  .sticker-count{font-family:'Fredoka', sans-serif; font-weight:600; font-size:13px; color:var(--coral); background:#FFF0EC; padding:3px 12px; border-radius:100px;}
+  .sticker-row{
+    display:flex; flex-wrap:wrap; gap:8px;
+    min-height:38px;
+  }
+  .sticker-slot{
+    width:34px; height:34px; border-radius:50%;
+    background:#F0EDE3;
+    display:flex; align-items:center; justify-content:center;
+    border:2px dashed #D9D3C4;
+    color:#C6BFA8;
+    transition:all 0.35s ease;
+  }
+  .sticker-slot.earned{
+    background:linear-gradient(160deg, var(--sun), var(--sun-deep));
+    border:2px solid var(--sun-deep);
+    color:#fff;
+    transform:scale(1.08);
+  }
+  .sticker-slot svg{width:18px;height:18px;}
+
+  main{
+    max-width:1080px;
+    margin:0 auto;
+    padding:28px 24px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+    gap:22px;
+    position:relative;
+    z-index:1;
+  }
+
+  .card{
+    background:var(--cream);
+    border-radius:22px;
+    overflow:hidden;
+    box-shadow:0 8px 0 rgba(0,0,0,0.07), 0 10px 24px rgba(60,40,10,0.08);
+    transition:transform 0.2s ease;
+    border:3px solid #fff;
+  }
+  .card:hover{transform:translateY(-3px);}
+
+  .card-head{
+    width:100%;
+    background:none;
+    border:none;
+    text-align:left;
+    padding:22px 22px 18px;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    font-family:inherit;
+    color:inherit;
+  }
+  .card-head:focus-visible{outline:3px solid var(--grass); outline-offset:-3px;}
+
+  .icon-badge{
+    width:52px;height:52px;
+    border-radius:16px;
+    background:linear-gradient(160deg, var(--grass), var(--grass-dark));
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;
+    flex-shrink:0;
+    box-shadow:0 3px 0 rgba(0,0,0,0.12);
+  }
+  .icon-badge svg{width:28px;height:28px;}
+
+  .card-title{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:21px;
+    line-height:1.15;
+    margin:0;
+    color:var(--grass-dark);
+  }
+  .card-teaser{font-size:14.5px; font-weight:700; color:var(--ink-soft); line-height:1.5; margin:0;}
+  .card-meta{display:flex; align-items:center; justify-content:space-between; margin-top:2px;}
+  .dig-label{
+    font-family:'Fredoka', sans-serif;
+    font-size:13px;
+    font-weight:600;
+    color:var(--coral);
+    display:flex; align-items:center; gap:6px;
+  }
+  .dig-label svg{width:14px;height:14px; transition:transform 0.25s ease;}
+  .card.open .dig-label svg{transform:rotate(90deg);}
+  .found-check{font-size:12px; font-weight:700; font-family:'Fredoka', sans-serif; color:var(--grass-dark); opacity:0; transition:opacity 0.3s ease;}
+  .card.found .found-check{opacity:1;}
+
+  .dig-site{max-height:0; overflow:hidden; transition:max-height 0.5s cubic-bezier(.4,0,.2,1);}
+  .card.open .dig-site{max-height:1400px;}
+
+  .step-panel{padding:18px 22px 24px; display:none; animation:fadeIn 0.4s ease;}
+  .step-panel.visible{display:block;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+  .step-panel[data-step="wonder"]{background:var(--cream-2);}
+  .step-panel[data-step="guess"]{background:#FDE7DE;}
+  .step-panel[data-step="discover"]{background:linear-gradient(160deg, #E8F3E3, #D9EDD2);}
+
+  .step-label{
+    font-family:'Fredoka', sans-serif;
+    font-size:13px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    opacity:0.7;
+    display:flex; align-items:center; gap:6px;
+    margin-bottom:8px;
+  }
+  .step-panel[data-step="wonder"] .step-label{color:var(--soil-dark);}
+  .step-panel[data-step="guess"] .step-label{color:var(--coral);}
+  .step-panel[data-step="discover"] .step-label{color:var(--grass-dark);}
+
+  .step-panel p{margin:0 0 14px; font-size:16px; line-height:1.65; font-weight:600; color:var(--ink);}
+  .wow-fact{
+    background:#fff;
+    border-radius:14px;
+    padding:12px 14px;
+    font-size:14.5px;
+    font-weight:700;
+    color:var(--soil-dark);
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    margin-bottom:14px;
+  }
+  .wow-fact-icon{font-size:18px; flex-shrink:0;}
+
+  .big-btn{
+    background:linear-gradient(160deg, var(--grass), var(--grass-dark));
+    border:none;
+    color:#fff;
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    padding:12px 22px;
+    border-radius:100px;
+    cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px;
+    box-shadow:0 4px 0 rgba(0,0,0,0.15);
+    transition:transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .big-btn:active{transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,0.15);}
+  .big-btn svg{width:14px;height:14px;}
+
+  .guess-options{display:flex; flex-direction:column; gap:10px; margin-bottom:6px;}
+  .guess-opt{
+    text-align:left;
+    background:#fff;
+    border:3px solid #F3D9CC;
+    color:var(--ink);
+    font-family:'Nunito', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    padding:13px 16px;
+    border-radius:16px;
+    cursor:pointer;
+    transition:background 0.2s ease, transform 0.12s ease;
+  }
+  .guess-opt:hover{transform:translateX(3px);}
+  .guess-opt.correct{background:#DFF4E0; border-color:var(--grass);}
+  .guess-opt.wrong{background:#FFE6E0; border-color:var(--coral);}
+  .guess-opt:disabled{cursor:default;}
+  .guess-feedback{
+    font-size:15px; font-weight:700; line-height:1.5;
+    background:#fff;
+    border-left:5px solid var(--sun);
+    padding:12px 14px;
+    border-radius:0 14px 14px 0;
+    margin:4px 0 14px;
+    display:none;
+    color:var(--soil-dark);
+  }
+  .guess-feedback.visible{display:block;}
+
+  .sticker-earned-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'Fredoka', sans-serif;
+    font-size:13px;
+    font-weight:600;
+    color:#fff;
+    background:linear-gradient(160deg, var(--sun), var(--sun-deep));
+    padding:6px 14px;
+    border-radius:100px;
+    margin-bottom:14px;
+  }
+
+  .related-row{margin-top:14px; padding-top:14px; border-top:2px dashed rgba(0,0,0,0.1);}
+  .related-row .rr-label{font-family:'Fredoka', sans-serif; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:8px; display:block;}
+  .related-chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .related-chip{
+    background:#fff;
+    border:2px solid #E3DCC8;
+    color:var(--ink);
+    font-family:'Nunito', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    padding:7px 14px;
+    border-radius:100px;
+    cursor:pointer;
+    transition:background 0.2s ease, transform 0.12s ease;
+  }
+  .related-chip:hover{background:var(--cream-2); transform:translateY(-2px);}
+
+  footer{
+    max-width:1080px;
+    margin:30px auto 0;
+    padding:20px 24px 0;
+    text-align:center;
+    font-family:'Fredoka', sans-serif;
+    font-size:13px;
+    font-weight:600;
+    color:var(--grass-dark);
+    line-height:1.7;
+    position:relative; z-index:1;
+  }
+
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important;} }
+</style>
+</head>
+<body>
+
+<div class="deco-sun"></div>
+
+<header class="cover">
+  <span class="eyebrow">🌻 A Garden of Questions</span>
+  <h1 class="title">The Little<br><span>Wonder</span> Patch</h1>
+  <p class="subtitle">Pick a question. Take a guess. Dig up the answer! Every patch you finish earns a sticker.</p>
+
+  <div class="sticker-panel">
+    <div class="sticker-panel-top">
+      <span class="sticker-title">My Sticker Book</span>
+      <span class="sticker-count" id="stickerCount">0 / 15</span>
+    </div>
+    <div class="sticker-row" id="stickerRow"></div>
+  </div>
+</header>
+
+<main id="grid"></main>
+
+<footer>
+  Fill up your whole sticker book to become a Wonder Champion! 🏆
+</footer>
+
+<script>
+const ICONS = {
+  moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M15 4a8 8 0 100 16 7 7 0 010-16z"/></svg>`,
+  rainbow: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 19a9 9 0 0118 0"/><path d="M6.5 19a5.5 5.5 0 0111 0"/></svg>`,
+  sun: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M5.6 18.4l1.7-1.7M16.7 7.3l1.7-1.7"/></svg>`,
+  magnet: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v7a6 6 0 0012 0V4"/><path d="M6 4h4M14 4h4"/></svg>`,
+  sprout: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21V11"/><path d="M12 11c0-4 3-3 3-7"/><path d="M12 11c0-4-3-3-3-7"/></svg>`,
+  heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-9.5-9C1 7.8 3 5 6 5c2 0 4 1.3 6 4.2C14 6.3 16 5 18 5c3 0 5 2.8 3.5 6-2.5 4.6-9.5 9-9.5 9z"/></svg>`,
+  bone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 12l5-5M9 7l6 6M15 13l5-5M4 12a1.8 1.8 0 113.5-.7A1.8 1.8 0 014 12zM17.5 6.3a1.8 1.8 0 113.5.7 1.8 1.8 0 01-3.5-.7zM4.5 15.7a1.8 1.8 0 103.5.7 1.8 1.8 0 00-3.5-.7zM16.5 17.5a1.8 1.8 0 103.5-.7 1.8 1.8 0 00-3.5.7z"/></svg>`,
+  hexagon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 L20 8 L20 16 L12 21 L4 16 L4 8 Z"/></svg>`,
+  butterfly: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 5v14"/><path d="M12 8c-1-3-8-4-8 0s5 4 8 3c3 1 8-1 8-3s-7-3-8 0z" transform="translate(0,0)"/></svg>`,
+  cloud: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17h10a3.5 3.5 0 000-7 5 5 0 00-9.6-1.5A4 4 0 007 17z"/><path d="M8 20l-1 2M12 20l-1 2M16 20l-1 2"/></svg>`,
+  daynight: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 000 16z" fill="currentColor" stroke="none"/></svg>`,
+  volcano: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 19h18L14 6l-2 3-2.5-2L3 19z"/><circle cx="14" cy="6" r="1" fill="currentColor" stroke="none"/></svg>`,
+  wave: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10c1.5 2 3.5 2 5 0s3.5-2 5 0 3.5 2 5 0 2.5-1 3-1.4"/><path d="M3 15c1.5 2 3.5 2 5 0s3.5-2 5 0 3.5 2 5 0 2.5-1 3-1.4"/></svg>`,
+  apple: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 8c3-3 8-1 8 4 0 5-4 9-8 9s-8-4-8-9c0-5 5-7 8-4z"/><path d="M12 8V4M12 4c1-1 2-1 3 0"/></svg>`,
+  paint: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="10" r="5"/><circle cx="15" cy="14" r="5"/></svg>`
+};
+
+const TOPICS = [
+  {
+    id:"moonphases", icon:"moon", title:"The Moon",
+    teaser:"Why does the Moon change shape?",
+    wonder:"Sometimes the Moon looks like a banana. Sometimes it looks like a big round ball. Why does it keep changing shape?",
+    quiz:{
+      q:"Do you think the Moon is really changing shape, or does it just LOOK that way?",
+      options:[
+        {text:"It just looks that way", correct:true},
+        {text:"It's really changing shape", correct:false}
+      ],
+      right:"You got it! The Moon is always a big round ball. It only looks different to us.",
+      wrong:"Good guess — but the Moon is always a big round ball! It only looks different to us."
+    },
+    discover:"The Moon doesn't make its own light — it shines because sunlight bounces off it, like a mirror. As the Moon travels around Earth, we see different amounts of its sunny side. That's what makes the shapes!",
+    wow:"It takes about one whole month for the Moon to travel all the way around Earth and show every shape.",
+    related:["daynight","apple"]
+  },
+  {
+    id:"rainbow", icon:"rainbow", title:"Rainbows",
+    teaser:"Why do rainbows show up after rain?",
+    wonder:"Rain falls from gray clouds. So why do bright rainbow colors show up right after it rains?",
+    quiz:{
+      q:"Do you think a rainbow needs BOTH sunshine and rain to appear?",
+      options:[
+        {text:"Yes, it needs both", correct:true},
+        {text:"No, just rain is enough", correct:false}
+      ],
+      right:"Yes! Sunshine and raindrops team up to make a rainbow.",
+      wrong:"Actually, it needs both! Sunshine and raindrops team up to make a rainbow."
+    },
+    discover:"Sunlight looks white, but it's really every color hiding together. When sunlight passes through a raindrop, the drop bends the light and splits it apart into all its colors, like a tiny mirror maze.",
+    wow:"Every rainbow is actually a full circle — we only see the top half because the ground is in the way!",
+    related:["sun","cloud"]
+  },
+  {
+    id:"sun", icon:"sun", title:"Blue Sky",
+    teaser:"Why is the sky blue, but sunsets orange?",
+    wonder:"Why is the sky blue during the day, but the Sun looks orange when it sets?",
+    quiz:{
+      q:"Which color of light do you think bounces around the sky the MOST?",
+      options:[
+        {text:"Blue", correct:true},
+        {text:"Red", correct:false}
+      ],
+      right:"Yes! Blue light bounces around the whole sky, so that's the color we see.",
+      wrong:"It's actually blue! Blue light bounces around the whole sky the most, so that's what we see."
+    },
+    discover:"Sunlight is made of every color, mixed together. Tiny bits of air bounce blue light around much more than other colors, so the whole sky looks blue! At sunset, sunlight travels through more air, so most of the blue has already bounced away, leaving warm orange and pink behind.",
+    wow:"On the Moon, where there's no air at all, the sky always looks black — even in the daytime!",
+    related:["rainbow","daynight"]
+  },
+  {
+    id:"magnet", icon:"magnet", title:"Magnets",
+    teaser:"Why do magnets stick to some things, not others?",
+    wonder:"Why do some spoons stick to a magnet, but a plastic cup never does?",
+    quiz:{
+      q:"Do you think magnets stick to EVERY metal, or just some metals?",
+      options:[
+        {text:"Just some metals", correct:true},
+        {text:"Every metal", correct:false}
+      ],
+      right:"Right! Magnets are picky — they mostly stick to iron and a few special metals.",
+      wrong:"Actually, just some! Magnets mostly stick to iron and a few special metals — not gold or aluminum foil."
+    },
+    discover:"Inside a magnet, tiny invisible bits called electrons all line up and point the same way, which makes a pulling force. Iron can line up like that too — that's why paperclips and spoons stick!",
+    wow:"Earth itself is a giant magnet — that's why a compass needle always points north!",
+    related:["apple","sun"]
+  },
+  {
+    id:"sprout", icon:"sprout", title:"Seeds & Plants",
+    teaser:"How does a tiny seed grow so big?",
+    wonder:"A tiny seed looks nothing like a giant sunflower. How does something so small grow so big?",
+    quiz:{
+      q:"What do you think a seed needs most to start growing?",
+      options:[
+        {text:"Water", correct:true},
+        {text:"Crayons", correct:false}
+      ],
+      right:"You got it! Water helps wake the seed up and start it growing.",
+      wrong:"It's water! Water helps wake the seed up so it can start growing."
+    },
+    discover:"Inside every seed is a tiny sleeping plant, packed with its own lunch to eat first. Water, warmth, and sunlight wake it up, and it starts growing roots down and a stem up, all on its own.",
+    wow:"Some seeds can sleep for hundreds of years and still grow, the moment they finally get water!",
+    related:["butterfly","hexagon"]
+  },
+  {
+    id:"heart", icon:"heart", title:"Your Heartbeat",
+    teaser:"What is that thump-thump in your chest?",
+    wonder:"Put your hand on your chest — thump, thump, thump. What is that thumping, and why does it never stop?",
+    quiz:{
+      q:"Do you think your heart is a muscle, like the ones in your arm?",
+      options:[
+        {text:"Yes, a muscle", correct:true},
+        {text:"No, it's a bone", correct:false}
+      ],
+      right:"Yes! Your heart is a special muscle that squeezes over and over, all day and all night.",
+      wrong:"It's actually a muscle! A special one that squeezes over and over, all day and all night."
+    },
+    discover:"Your heart squeezes and pushes blood through tiny tubes all through your body, all the way to your fingers and toes and back again. That thump you feel is your heart squeezing!",
+    wow:"Your heart beats about 100,000 times every single day, without you ever having to think about it.",
+    related:["sprout","butterfly"]
+  },
+  {
+    id:"bone", icon:"bone", title:"Dinosaurs & Fossils",
+    teaser:"How do we know what dinosaurs looked like?",
+    wonder:"No person has ever seen a real live dinosaur. So how do we know exactly what they looked like?",
+    quiz:{
+      q:"Do you think buried dinosaur bones can slowly turn into rock?",
+      options:[
+        {text:"Yes", correct:true},
+        {text:"No, bones just disappear", correct:false}
+      ],
+      right:"Yes! Buried bones can slowly turn into rock-hard fossils.",
+      wrong:"Actually, yes! Buried bones can slowly turn into rock-hard fossils, over millions of years."
+    },
+    discover:"When a dinosaur died and got buried in mud long ago, minerals slowly replaced its bones, turning them into stone copies called fossils. Scientists dig them up very carefully and piece the bones together like a giant puzzle.",
+    wow:"Some dinosaur footprints turned into fossils too — so we even know how fast some dinosaurs could run!",
+    related:["volcano","wave"]
+  },
+  {
+    id:"hexagon", icon:"hexagon", title:"Bees & Honey",
+    teaser:"Why are honeycomb rooms always six-sided?",
+    wonder:"Bees build their honeycomb out of tiny six-sided rooms. Why six sides, and not four, or five?",
+    quiz:{
+      q:"Which shape fits together with NO gaps at all: hexagons, or circles?",
+      options:[
+        {text:"Hexagons", correct:true},
+        {text:"Circles", correct:false}
+      ],
+      right:"Right! Hexagons fit together perfectly, with zero gaps, so bees don't waste any wax.",
+      wrong:"It's hexagons! They fit together perfectly, with zero gaps, so bees don't waste any wax."
+    },
+    discover:"Circles leave little gaps between them, wasting space and wax. Hexagons fit together perfectly, like puzzle pieces, so bees can store the most honey using the least amount of wax.",
+    wow:"One bee might visit over 1,000 flowers in a single day, just to make one small spoonful of honey!",
+    related:["sprout","butterfly"]
+  },
+  {
+    id:"butterfly", icon:"butterfly", title:"Caterpillar to Butterfly",
+    teaser:"How does a caterpillar grow wings?",
+    wonder:"A caterpillar looks like a tiny worm. How does it turn into a butterfly with colorful wings?",
+    quiz:{
+      q:"Do you think the caterpillar's whole body rebuilds itself inside its cocoon?",
+      options:[
+        {text:"Yes, completely", correct:true},
+        {text:"No, it just grows wings", correct:false}
+      ],
+      right:"Yes! Inside its cocoon, the caterpillar's body breaks down and rebuilds into something brand new.",
+      wrong:"Actually yes — inside its cocoon, the caterpillar's whole body breaks down and rebuilds into something brand new!"
+    },
+    discover:"After a caterpillar wraps itself in a cocoon, its body turns into a kind of soup, then rebuilds itself piece by piece into a butterfly, with new wings, new legs, and a brand new shape.",
+    wow:"Some butterflies remember things they learned as a caterpillar, even after their whole body rebuilt itself!",
+    related:["sprout","hexagon"]
+  },
+  {
+    id:"cloud", icon:"cloud", title:"Rain & Clouds",
+    teaser:"Where does all that rain keep coming from?",
+    wonder:"The same rain keeps falling, year after year. Where does all that water keep coming from?",
+    quiz:{
+      q:"Do you think it's the SAME water going around and around, or new water every time?",
+      options:[
+        {text:"The same water, over and over", correct:true},
+        {text:"New water every time", correct:false}
+      ],
+      right:"Yes! It's the very same water, going around and around, forever.",
+      wrong:"Actually it's the same water — going around and around, forever, in a big loop!"
+    },
+    discover:"The Sun warms up oceans, lakes, and puddles, turning water into invisible vapor that floats up into the sky. Up high, it cools down and turns back into tiny droplets, making clouds. When the droplets get too heavy, they fall back down as rain.",
+    wow:"Some of the water you drink today might be the exact same water a dinosaur drank, millions of years ago!",
+    related:["sun","rainbow"]
+  },
+  {
+    id:"daynight", icon:"daynight", title:"Day and Night",
+    teaser:"Why does the Sun go away every night?",
+    wonder:"Why does the Sun go away every night, and come back every morning?",
+    quiz:{
+      q:"Does the Sun really move around Earth, or does Earth spin instead?",
+      options:[
+        {text:"Earth spins", correct:true},
+        {text:"The Sun moves around us", correct:false}
+      ],
+      right:"Yes! Earth spins around like a top, once every day.",
+      wrong:"Actually, Earth spins! It turns around like a top, once every single day."
+    },
+    discover:"Earth is always spinning, like a ball slowly twirling in space. Whichever side is facing the Sun gets daytime — and the side facing away gets nighttime.",
+    wow:"Earth spins so smoothly you can't even feel it, even though you're zooming around at about 1,000 miles per hour right now!",
+    related:["moonphases","sun"]
+  },
+  {
+    id:"volcano", icon:"volcano", title:"Volcanoes",
+    teaser:"Why does fiery rock burst out of a mountain?",
+    wonder:"Why does hot, glowing rock sometimes burst out of a mountain?",
+    quiz:{
+      q:"Do you think it's hotter deep under the ground, or right on the surface where we stand?",
+      options:[
+        {text:"Deep under the ground", correct:true},
+        {text:"Right on the surface", correct:false}
+      ],
+      right:"Yes! It gets much, much hotter the deeper down you go.",
+      wrong:"Actually, deep underground — it gets much, much hotter the farther down you go."
+    },
+    discover:"Way beneath your feet, it's so hot that rock actually melts into a thick, glowing liquid called magma. Sometimes magma finds a crack and pushes its way up through a mountain, bursting out as a volcano.",
+    wow:"When magma finally reaches the surface, we give it a brand new name — lava!",
+    related:["bone","wave"]
+  },
+  {
+    id:"wave", icon:"wave", title:"Why the Sea Tastes Salty",
+    teaser:"Why is the ocean so salty?",
+    wonder:"Rain isn't salty. Rivers aren't salty either. So why is the whole ocean so salty?",
+    quiz:{
+      q:"Do you think rivers carry tiny bits of salt from rocks, all the way to the sea?",
+      options:[
+        {text:"Yes", correct:true},
+        {text:"No, the ocean makes its own salt", correct:false}
+      ],
+      right:"Yes! Rivers carry tiny bits of salt from rocks, all the way to the ocean.",
+      wrong:"Actually yes — rivers carry tiny bits of salt from rocks, all the way out to the ocean, drop by drop."
+    },
+    discover:"As rivers flow over rocks for miles and miles, they wash away tiny invisible bits of salt and carry it out to sea. The Sun dries up ocean water into clouds, but the salt stays behind — so the ocean has been getting saltier for millions of years!",
+    wow:"If you dried up all the salt in the ocean and piled it on land, it would stand taller than a mountain!",
+    related:["cloud","volcano"]
+  },
+  {
+    id:"apple", icon:"apple", title:"Why Things Fall",
+    teaser:"Why does a dropped ball always fall down?",
+    wonder:"If you drop a ball, it always falls down. Why does it never float sideways, or fly up instead?",
+    quiz:{
+      q:"Do you think Earth is pulling on YOU right now, even while you sit still?",
+      options:[
+        {text:"Yes, all the time", correct:true},
+        {text:"No, only when I jump", correct:false}
+      ],
+      right:"Yes! Earth is pulling on you every single second, even right now.",
+      wrong:"Actually yes — Earth is pulling on you every single second, even right now, keeping you on the ground."
+    },
+    discover:"Earth is huge, and huge things pull on everything around them — that pull is called gravity. It's why a dropped ball falls down, why you don't float off your chair, and why the Moon keeps circling around us instead of drifting away.",
+    wow:"Astronauts in space still have gravity pulling on them — they just float because they're always falling around the Earth!",
+    related:["daynight","moonphases"]
+  },
+  {
+    id:"paint", icon:"paint", title:"Mixing Colors",
+    teaser:"Why does blue and yellow paint make green?",
+    wonder:"Blue paint and yellow paint don't look green in the can. So why does mixing them together make green?",
+    quiz:{
+      q:"Do you think mixing two paint colors makes a brand new color, or just a lighter version?",
+      options:[
+        {text:"A brand new color", correct:true},
+        {text:"Just makes them lighter", correct:false}
+      ],
+      right:"Right! Mixing two paint colors can create a totally new color.",
+      wrong:"Actually, it makes a brand new color! Two colors mixed can look completely different from either one."
+    },
+    discover:"Blue, red, and yellow are called primary colors — you can't make them by mixing anything else. But mix any two together, and you get a brand new color: blue and yellow make green, red and yellow make orange, red and blue make purple.",
+    wow:"Mixing ALL the paint colors together doesn't make white — it makes a muddy brownish-black!",
+    related:["rainbow","sun"]
+  }
+];
+
+const foundSet = new Set();
+const grid = document.getElementById('grid');
+const stickerRow = document.getElementById('stickerRow');
+const stickerCount = document.getElementById('stickerCount');
+
+function buildStickerSlots(){
+  TOPICS.forEach(t => {
+    const slot = document.createElement('div');
+    slot.className = 'sticker-slot';
+    slot.id = 'sticker-' + t.id;
+    slot.innerHTML = ICONS[t.icon];
+    stickerRow.appendChild(slot);
+  });
+}
+buildStickerSlots();
+
+function updateStickerCount(){
+  stickerCount.textContent = `${foundSet.size} / ${TOPICS.length}`;
+}
+
+function renderCard(topic){
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'card-' + topic.id;
+
+  const wonderHtml = `
+    <div class="step-panel visible" data-step="wonder">
+      <span class="step-label">🌱 Wonder</span>
+      <p>${topic.wonder}</p>
+      <button class="big-btn" data-next="guess" data-topic="${topic.id}">Let's find out!
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 4v14M6 12l6 6 6-6"/></svg>
+      </button>
+    </div>`;
+
+  const optionsHtml = topic.quiz.options.map(o => `<button class="guess-opt" data-correct="${o.correct}" data-topic="${topic.id}">${o.text}</button>`).join('');
+  const guessHtml = `
+    <div class="step-panel" data-step="guess">
+      <span class="step-label">🤔 Take a Guess</span>
+      <p>${topic.quiz.q}</p>
+      <div class="guess-options">${optionsHtml}</div>
+      <div class="guess-feedback" data-feedback="${topic.id}"></div>
+      <button class="big-btn" data-next="discover" data-topic="${topic.id}" style="display:none;" data-continue="${topic.id}">See the answer!
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 4v14M6 12l6 6 6-6"/></svg>
+      </button>
+    </div>`;
+
+  const relatedHtml = topic.related.map(rid => {
+    const rt = TOPICS.find(t => t.id === rid);
+    return rt ? `<button class="related-chip" data-jump="${rid}">${rt.title}</button>` : '';
+  }).join('');
+
+  const discoverHtml = `
+    <div class="step-panel" data-step="discover">
+      <span class="step-label">🌼 Discover!</span>
+      <span class="sticker-earned-tag">⭐ Sticker earned!</span>
+      <p>${topic.discover}</p>
+      <div class="wow-fact"><span class="wow-fact-icon">✨</span><span>${topic.wow}</span></div>
+      <div class="related-row">
+        <span class="rr-label">More to wonder about:</span>
+        <div class="related-chips">${relatedHtml}</div>
+      </div>
+    </div>`;
+
+  card.innerHTML = `
+    <button class="card-head" data-toggle="${topic.id}">
+      <div class="icon-badge">${ICONS[topic.icon]}</div>
+      <h3 class="card-title">${topic.title}</h3>
+      <p class="card-teaser">${topic.teaser}</p>
+      <div class="card-meta">
+        <span class="dig-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 6l6 6-6 6"/></svg>
+          Start
+        </span>
+        <span class="found-check">⭐ done!</span>
+      </div>
+    </button>
+    <div class="dig-site">${wonderHtml}${guessHtml}${discoverHtml}</div>
+  `;
+  return card;
+}
+
+TOPICS.forEach(topic => grid.appendChild(renderCard(topic)));
+updateStickerCount();
+
+function showStep(card, stepName){
+  card.querySelectorAll('.step-panel').forEach(p => p.classList.remove('visible'));
+  const target = card.querySelector(`.step-panel[data-step="${stepName}"]`);
+  if (target) target.classList.add('visible');
+}
+
+grid.addEventListener('click', (e) => {
+  const toggleBtn = e.target.closest('[data-toggle]');
+  if (toggleBtn) {
+    const card = document.getElementById('card-' + toggleBtn.dataset.toggle);
+    const wasOpen = card.classList.contains('open');
+    document.querySelectorAll('.card.open').forEach(c => { if (c !== card) c.classList.remove('open'); });
+    card.classList.toggle('open', !wasOpen);
+    if (!wasOpen) setTimeout(() => card.scrollIntoView({behavior:'smooth', block:'nearest'}), 100);
+    return;
+  }
+
+  const nextBtn = e.target.closest('.big-btn');
+  if (nextBtn && nextBtn.dataset.next) {
+    const card = document.getElementById('card-' + nextBtn.dataset.topic);
+    showStep(card, nextBtn.dataset.next);
+    if (nextBtn.dataset.next === 'discover') {
+      const topicId = nextBtn.dataset.topic;
+      if (!foundSet.has(topicId)) {
+        foundSet.add(topicId);
+        card.classList.add('found');
+        const slot = document.getElementById('sticker-' + topicId);
+        if (slot) slot.classList.add('earned');
+        updateStickerCount();
+      }
+    }
+    return;
+  }
+
+  const guessOpt = e.target.closest('.guess-opt');
+  if (guessOpt) {
+    const topicId = guessOpt.dataset.topic;
+    const card = document.getElementById('card-' + topicId);
+    const topic = TOPICS.find(t => t.id === topicId);
+    const allOpts = card.querySelectorAll('.guess-opt');
+    if (allOpts[0].disabled) return;
+    const isCorrect = guessOpt.dataset.correct === 'true';
+    allOpts.forEach(o => {
+      o.disabled = true;
+      if (o.dataset.correct === 'true') o.classList.add('correct');
+      else if (o === guessOpt) o.classList.add('wrong');
+    });
+    const fb = card.querySelector(`[data-feedback="${topicId}"]`);
+    fb.textContent = isCorrect ? topic.quiz.right : topic.quiz.wrong;
+    fb.classList.add('visible');
+    const cont = card.querySelector(`[data-continue="${topicId}"]`);
+    cont.style.display = 'inline-flex';
+    return;
+  }
+
+  const jumpBtn = e.target.closest('[data-jump]');
+  if (jumpBtn) {
+    const targetId = jumpBtn.dataset.jump;
+    document.querySelectorAll('.card.open').forEach(c => c.classList.remove('open'));
+    const targetCard = document.getElementById('card-' + targetId);
+    targetCard.classList.add('open');
+    setTimeout(() => targetCard.scrollIntoView({behavior:'smooth', block:'center'}), 100);
+  }
+});
+</script>
+
+</body>
+</html>
